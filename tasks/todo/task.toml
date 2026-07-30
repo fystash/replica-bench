@@ -1,0 +1,46 @@
+schema_version = "1.1"
+artifacts = []
+
+[task]
+name = "replica-bench/todo"
+description = """Reproduce a running todo web application — adding, completing, \
+deleting, filtering and counting — from its behaviour alone, without access to its \
+source. Graded on a behavioural spec, not on visual similarity."""
+keywords = ["web", "cloning", "functional-fidelity", "software-engineering"]
+
+[[task.authors]]
+name = "Clayton D'Cruze"
+email = "fyestash@gmail.com"
+
+[metadata]
+difficulty = "medium"
+category = "software-engineering"
+tags = ["web", "cloning"]
+expert_time_estimate_min = 45.0
+junior_time_estimate_min = 180.0
+
+[verifier]
+timeout_sec = 900.0
+# The grader reads the root-only spec, starts the reference, and drops to the
+# agent user to launch the clone. The agent phase has no `user` override, so it
+# runs as the image's default (`agent`) and stays locked out of both.
+user = "root"
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 1800.0
+docker_image = "{{IMAGE}}"
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
+
+[verifier.env]
+
+[environment.env]
+
+[solution.env]

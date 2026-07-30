@@ -1,0 +1,33 @@
+#!/bin/bash
+# Start the reference app as root, once.
+#
+# The agent runs as a non-root user and cannot read /opt/reference, so it
+# cannot start the app itself — it reaches this through a single NOPASSWD
+# sudoers rule. Neither Harbor's Docker environment nor Fystash runs the image
+# entrypoint (both replace the container command with `sleep infinity`), so
+# something on the exec path has to bring the app up; /etc/replica-boot.sh does
+# that by calling this script.
+set -u
+
+PORT="${REPLICA_REFERENCE_PORT:-3000}"
+STAMP=/run/replica.started
+LOG=/var/log/replica/reference.log
+
+if [ -e "$STAMP" ] && curl -fsS -o /dev/null --max-time 2 "http://127.0.0.1:${PORT}/health"; then
+    exit 0
+fi
+
+mkdir -p /var/log/replica
+setsid python3 /opt/reference/app.py --host 127.0.0.1 --port "$PORT" \
+    >>"$LOG" 2>&1 </dev/null &
+
+for _ in $(seq 1 60); do
+    if curl -fsS -o /dev/null --max-time 2 "http://127.0.0.1:${PORT}/health"; then
+        touch "$STAMP"
+        exit 0
+    fi
+    sleep 0.25
+done
+
+echo "reference app did not come up on port ${PORT}; see ${LOG}" >&2
+exit 1
